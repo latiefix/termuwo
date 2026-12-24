@@ -1,0 +1,32 @@
+# TerMuWo News & TerMuWo: Termul vs. Terwo
+
+> **TerMuWo News** adalah portal rangkuman berita pemerintahan dan oposisi Indonesia — mulai dari politik viral, hukum & KPK, ekonomi, pendidikan, seleksi resmi pemerintah (ASN & Seleksi), hingga cek fakta — disajikan secara berimbang dengan mencantumkan judul berita asli dan nama media sumber di akhir setiap artikel. Di bagian atas halaman tersedia permainan strategi gratis berbasis web & PWA **TerMuWo: Termul vs. Terwo** yang dipisahkan secara tegas dari rubrik redaksi berita.
+
+## Ringkasan Portal Berita (TerMuWo News)
+- **Nama Publikasi:** TerMuWo News
+- **Bahasa & Zona Waktu:** Bahasa Indonesia (`id-ID`), WIB (`Asia/Jakarta`, GMT+7)
+- **Cakupan Topik:** Politik (pemerintah & oposisi), Hukum & KPK (termasuk penindakan siber Komdigi/BSSN), Ekonomi & Energi, Pendidikan (kampus, Sekolah Rakyat, PPG, Sertifikasi Guru), ASN & Seleksi (CPNS, PPPK, PPPK Paruh Waktu, Sekolah Kedinasan, SPPI BGN, Pendamping Desa, PKH, TKSK, Pendamping Halal, Mitra Statistik BPS, PPIH, KPPS, PPNPN, BUMN), serta Cek Fakta.
+- **Prinsip Atribusi:** Berita dirangkum dan ditulis ulang secara netral tanpa keluar dari konteks asli. Judul asli dan nama media sumber dicantumkan sebagai teks biasa di akhir setiap artikel.
+- **Aksesibilitas:** Setiap halaman artikel dilengkapi fitur pemutar baca suara bahasa Indonesia (**Dengarkan Berita**) untuk pembaca disabilitas netra maupun pengguna mobile.
+- **Jadwal Pembaruan:** Pembaruan berita dilakukan harian oleh redaksi sesuai isu publik terhangat, tanpa mengulang berita yang sama di halaman depan.
+- **Kontak Redaksi:** `redaksi@termuwo.app`
+
+## Tautan Indeks, Feed & Kebijakan
+- Beranda: `/`
+- RSS 2.0 Feed: `/rss.xml`
+- Sitemap Google News: `/sitemap-news.xml`
+- Sitemap Utama: `/sitemap.xml`
+- Tentang Redaksi: `/tentang`
+- Pedoman Media Siber: `/pedoman-media-siber`
+- Kebijakan Privasi: `/kebijakan-privasi`
+- Disclaimer: `/disclaimer`
+- Syarat & Ketentuan: `/syarat-ketentuan`
+- Kontak: `/kontak`
+
+## Ringkasan Game Satire (TerMuWo: Termul vs. Terwo)
+- **Judul Game:** TerMuWo: Termul vs. Terwo (HUD: Termul vs. Terwo; PWA: TerMuWo)
+- **Tagline:** Siasat Hebat Sang Presiden Mengalahkan Raja Termul
+- **Genre:** Strategi Pertahanan Kebun (Tower Defense), Web & PWA Gratis (Online & Offline)
+- **Mekanik Utama:** 15 gelombang pertempuran melawan pasukan Kodok Termul (Lincah, Zirah, Kilat, Sembur) dan Bos Raja Termul (Gelombang 5, 10, 15).
+- **Unit Penjaga:** Padi MBG (50 Beras), Sawit Kopdes (100 Beras), Garuda Danantara (50 Beras), Bom Lada / Pengebom (125 Beras), Sekop Angkat (15 Beras), serta Kuda Prabowo sebagai pertahanan akhir tiap jalur.
+- **Fitur Utama:** Tanpa wajib login, papan peringkat Cloud Global otomatis, catatan perangkat & statistik Main/Menang/Kalah, mode potret & lanskap multi-perangkat, serta 10 poster tantangan media sosial.

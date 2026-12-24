@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.playwright-cli/
+.verify-shots/
+public/assets/aistudio/
+*.tmp
+*.bak
+.cache/
+Thumbs.db

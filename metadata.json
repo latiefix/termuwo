@@ -1,0 +1,6 @@
+{
+  "name": "Serangan Termul Lincah — Pertahanan Kebun",
+  "description": "Termul Lincah - Game strategi kalahkan Raja Termul. Game multi device online dan offline gratis 15 gelombang bersama Padi MBG, Sawit Kopdes, Garuda Danantara, dan Kuda penjaga melawan pasukan Termul.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,393 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // HARDENED GLOBAL HELPERS
+    // =========================================================================
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'latiefix@gmail.com';
+    }
+
+    function isGuestLeaderboardId(userId) {
+      return userId is string && userId.matches('^guest_[a-zA-Z0-9_\\-]{4,64}$');
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidGuardName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 16;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'guardName', 'bestScore', 'totalScore', 'gamesPlayed',
+          'gamesWon', 'bestWave', 'lastScore', 'lastWon', 'lastWave',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'guardName', 'bestScore', 'totalScore', 'gamesPlayed',
+          'gamesWon', 'gamesLost', 'deviceType', 'bestWave', 'lastScore', 'lastWon', 'lastWave',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isGuestLeaderboardId(userId)
+        && isValidGuardName(data.guardName)
+        && data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 2000000
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 200000000
+        && data.gamesPlayed is int && data.gamesPlayed >= 1 && data.gamesPlayed <= 100000
+        && data.gamesWon is int && data.gamesWon >= 0 && data.gamesWon <= data.gamesPlayed
+        && (!('gamesLost' in data) || (
+          data.gamesLost is int
+          && data.gamesLost >= 0
+          && data.gamesLost <= data.gamesPlayed
+          && data.gamesWon + data.gamesLost == data.gamesPlayed
+        ))
+        && (!('deviceType' in data) || (
+          data.deviceType is string
+          && data.deviceType.size() <= 16
+          && data.deviceType in ['desktop', 'tablet', 'smartphone']
+        ))
+        && data.bestWave is int && data.bestWave >= 1 && data.bestWave <= 25
+        && data.lastScore is int && data.lastScore >= 0 && data.lastScore <= 2000000
+        && data.lastWon is bool
+        && data.lastWave is int && data.lastWave >= 1 && data.lastWave <= 25
+        && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+          'configVersion', 'updatedAt', 'leaderboardResetEpoch',
+          'maintenanceMode', 'allowLeaderboard'
+        ])
+        && data.keys().hasOnly([
+          'configVersion', 'updatedAt', 'leaderboardResetEpoch',
+          'hiddenLeaderboardIds', 'forbiddenNames',
+          'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+          'allowLeaderboard', 'branding', 'ads', 'gameplay', 'tracking'
+        ])
+        && data.configVersion is int && data.configVersion >= 1 && data.configVersion <= 1000000
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && data.leaderboardResetEpoch is int && data.leaderboardResetEpoch >= 0
+        && data.maintenanceMode is bool
+        && data.allowLeaderboard is bool
+        && (!('maintenanceTitle' in data) || (data.maintenanceTitle is string && data.maintenanceTitle.size() <= 100))
+        && (!('maintenanceMessage' in data) || (data.maintenanceMessage is string && data.maintenanceMessage.size() <= 400))
+        && (!('hiddenLeaderboardIds' in data) || (
+          data.hiddenLeaderboardIds is list
+          && data.hiddenLeaderboardIds.size() <= 500
+          && (data.hiddenLeaderboardIds.size() == 0 || (
+            data.hiddenLeaderboardIds[0] is string && data.hiddenLeaderboardIds[0].size() <= 128
+          ))
+        ))
+        && (!('forbiddenNames' in data) || (
+          data.forbiddenNames is list
+          && data.forbiddenNames.size() <= 120
+          && (data.forbiddenNames.size() == 0 || (
+            data.forbiddenNames[0] is string && data.forbiddenNames[0].size() <= 32
+          ))
+        ))
+        && (!('branding' in data) || (data.branding is map && data.branding.size() <= 20))
+        && (!('ads' in data) || (data.ads is map && data.ads.size() <= 35))
+        && (!('gameplay' in data) || (data.gameplay is map && data.gameplay.size() <= 40))
+        && (!('tracking' in data) || (data.tracking is map && data.tracking.size() <= 20));
+    }
+
+    function isValidAnalyticsSessionId(sessionId) {
+      return sessionId is string && sessionId.matches('^sess_[a-zA-Z0-9_\\-]{8,64}$');
+    }
+
+    function isValidAnalyticsSession(data, sessionId) {
+      return data.keys().hasAll([
+          'sessionId', 'dateKey', 'startedAtMs', 'lastSeenAtMs', 'stage',
+          'enteredName', 'startedGame', 'completedGame', 'gamesPlayedCount',
+          'gamesWonCount', 'gamesLostCount', 'playDurationSec', 'siteDurationSec',
+          'deviceType', 'timezoneRegion', 'geoSource', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sessionId', 'dateKey', 'startedAtMs', 'lastSeenAtMs', 'stage',
+          'enteredName', 'startedGame', 'completedGame', 'gamesPlayedCount',
+          'gamesWonCount', 'gamesLostCount', 'playDurationSec', 'siteDurationSec',
+          'deviceType', 'timezoneRegion', 'regionCountry', 'regionProvince', 'regionCity',
+          'geoSource', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.sessionId)
+        && data.sessionId == sessionId
+        && isValidAnalyticsSessionId(sessionId)
+        && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.startedAtMs is int && data.startedAtMs >= 1700000000000 && data.startedAtMs <= 9999999999999
+        && data.lastSeenAtMs is int && data.lastSeenAtMs >= data.startedAtMs && data.lastSeenAtMs <= 9999999999999
+        && data.stage is string && data.stage.size() <= 24 && data.stage in ['frontpage_only', 'name_input', 'playing', 'completed']
+        && data.enteredName is bool
+        && data.startedGame is bool
+        && data.completedGame is bool
+        && data.gamesPlayedCount is int && data.gamesPlayedCount >= 0 && data.gamesPlayedCount <= 1000
+        && data.gamesWonCount is int && data.gamesWonCount >= 0 && data.gamesWonCount <= data.gamesPlayedCount
+        && data.gamesLostCount is int && data.gamesLostCount >= 0 && data.gamesLostCount <= data.gamesPlayedCount
+        && data.gamesWonCount + data.gamesLostCount <= data.gamesPlayedCount
+        && data.playDurationSec is int && data.playDurationSec >= 0 && data.playDurationSec <= 86400
+        && data.siteDurationSec is int && data.siteDurationSec >= 0 && data.siteDurationSec <= 86400
+        && data.deviceType is string && data.deviceType.size() <= 16 && data.deviceType in ['desktop', 'tablet', 'smartphone']
+        && data.timezoneRegion is string && data.timezoneRegion.size() >= 1 && data.timezoneRegion.size() <= 64
+        && (!('regionCountry' in data) || (data.regionCountry is string && data.regionCountry.size() <= 8))
+        && (!('regionProvince' in data) || (data.regionProvince is string && data.regionProvince.size() <= 64))
+        && (!('regionCity' in data) || (data.regionCity is string && data.regionCity.size() <= 64))
+        && data.geoSource is string && data.geoSource.size() <= 24 && data.geoSource in ['proxy_header', 'timezone_only']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidArticleSlug(slug) {
+      return slug is string
+        && slug.size() >= 2
+        && slug.size() <= 80
+        && slug.matches('^[a-z0-9][a-z0-9\\-]{0,78}[a-z0-9]$');
+    }
+
+    function isValidArticle(data, articleId) {
+      return data.keys().hasAll([
+          'slug', 'title', 'summary', 'body', 'category', 'status',
+          'coverImageUrl', 'publishedAtMs', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'summary', 'body', 'category', 'status',
+          'coverImageUrl', 'sourceName', 'sourceUrl',
+          'publishedAtMs', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidArticleSlug(articleId)
+        && isValidArticleSlug(data.slug)
+        && data.slug == articleId
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 120
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 280
+        && data.body is string && data.body.size() >= 20 && data.body.size() <= 12000
+        && data.category is string && data.category.size() <= 16 && data.category in ['kabar', 'strategi', 'update', 'opini']
+        && data.status is string && data.status.size() <= 16 && data.status in ['draft', 'published']
+        && data.coverImageUrl is string && data.coverImageUrl.size() <= 300
+        && (data.coverImageUrl == '/og-banner.jpg' || data.coverImageUrl == '/og-banner.webp' || data.coverImageUrl.matches('^/articles/[a-z0-9\\-]{2,64}\\.(webp|jpg)$') || data.coverImageUrl.matches('^https://[^\\s]+$'))
+        && (!('sourceName' in data) || (data.sourceName is string && data.sourceName.size() <= 60))
+        && (!('sourceUrl' in data) || (
+          data.sourceUrl is string
+          && data.sourceUrl.size() <= 300
+          && (data.sourceUrl.size() == 0 || data.sourceUrl.matches('^https://[^\\s]+$'))
+        ))
+        && data.publishedAtMs is int && data.publishedAtMs >= 0 && data.publishedAtMs <= 9999999999999
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidArticleViewStats(data, articleId) {
+      return data.keys().hasAll(['slug', 'views', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'views', 'createdAt', 'updatedAt'])
+        && isValidArticleSlug(articleId)
+        && isValidArticleSlug(data.slug)
+        && data.slug == articleId
+        && data.views is int && data.views >= 1 && data.views <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // CONNECTION PROBE
+    // =========================================================================
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // =========================================================================
+    // PUBLIC RUNTIME APP CONFIG (/app_config/public_settings)
+    // =========================================================================
+    match /app_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'public_settings';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'public_settings'
+        && isValidAppConfig(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // =========================================================================
+    // ACTIVE GLOBAL LEADERBOARD (/leaderboard_v4/{userId}) - FRESH FROM ZERO
+    // =========================================================================
+    match /leaderboard_v4/{userId} {
+      allow get: if isAdmin() || (
+        isValidId(userId)
+        && isGuestLeaderboardId(userId)
+        && (resource == null || existing().isPublic == true)
+      );
+      allow list: if isAdmin() || existing().bestScore >= 0;
+
+      allow create: if isValidId(userId)
+        && isGuestLeaderboardId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().gamesPlayed == 1
+        && incoming().bestScore == incoming().lastScore
+        && incoming().totalScore == incoming().lastScore
+        && incoming().bestWave == incoming().lastWave
+        && (
+          (incoming().lastWon == true && incoming().gamesWon == 1)
+          || (incoming().lastWon == false && incoming().gamesWon == 0)
+        )
+        && (!('gamesLost' in incoming()) || (
+          (incoming().lastWon == true && incoming().gamesLost == 0)
+          || (incoming().lastWon == false && incoming().gamesLost == 1)
+        ))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isGuestLeaderboardId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'guardName', 'bestScore', 'totalScore', 'gamesPlayed',
+          'gamesWon', 'gamesLost', 'deviceType', 'bestWave', 'lastScore', 'lastWon', 'lastWave', 'updatedAt'
+        ])
+        && (!('gamesLost' in existing()) || 'gamesLost' in incoming())
+        && (!('deviceType' in existing()) || 'deviceType' in incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().gamesPlayed == existing().gamesPlayed + 1
+        && incoming().totalScore == existing().totalScore + incoming().lastScore
+        && incoming().bestScore >= existing().bestScore
+        && incoming().bestScore >= incoming().lastScore
+        && (incoming().bestScore == existing().bestScore || incoming().bestScore == incoming().lastScore)
+        && incoming().bestWave >= existing().bestWave
+        && incoming().bestWave >= incoming().lastWave
+        && (incoming().bestWave == existing().bestWave || incoming().bestWave == incoming().lastWave)
+        && (
+          (incoming().lastWon == true && incoming().gamesWon == existing().gamesWon + 1)
+          || (incoming().lastWon == false && incoming().gamesWon == existing().gamesWon)
+        )
+        && (!('gamesLost' in incoming()) || incoming().gamesLost == incoming().gamesPlayed - incoming().gamesWon);
+
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // LEGACY LEADERBOARD COLLECTIONS (Admin Physical Cleanup Only)
+    // =========================================================================
+    match /leaderboard_v2/{userId} {
+      allow get, list, delete: if isAdmin();
+    }
+
+    match /leaderboard_v3/{userId} {
+      allow get, list, delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // ANONYMIZED VISITOR & GAMEPLAY ANALYTICS (/analytics_sessions/{sessionId})
+    // =========================================================================
+    match /analytics_sessions/{sessionId} {
+      allow get, list, delete: if isAdmin();
+
+      allow create: if isValidId(sessionId)
+        && isValidAnalyticsSessionId(sessionId)
+        && isValidAnalyticsSession(incoming(), sessionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(sessionId)
+        && isValidAnalyticsSessionId(sessionId)
+        && isValidAnalyticsSession(incoming(), sessionId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastSeenAtMs', 'stage', 'enteredName', 'startedGame', 'completedGame',
+          'gamesPlayedCount', 'gamesWonCount', 'gamesLostCount',
+          'playDurationSec', 'siteDurationSec', 'deviceType', 'timezoneRegion',
+          'regionCountry', 'regionProvince', 'regionCity', 'geoSource', 'updatedAt'
+        ])
+        && incoming().sessionId == existing().sessionId
+        && incoming().dateKey == existing().dateKey
+        && incoming().startedAtMs == existing().startedAtMs
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().lastSeenAtMs >= existing().lastSeenAtMs
+        && (!existing().enteredName || incoming().enteredName == true)
+        && (!existing().startedGame || incoming().startedGame == true)
+        && (!existing().completedGame || incoming().completedGame == true)
+        && incoming().playDurationSec >= existing().playDurationSec
+        && incoming().siteDurationSec >= existing().siteDurationSec
+        && incoming().gamesPlayedCount >= existing().gamesPlayedCount
+        && incoming().gamesWonCount >= existing().gamesWonCount
+        && incoming().gamesLostCount >= existing().gamesLostCount;
+    }
+
+    // =========================================================================
+    // CURATED ARTICLES & NEWS CMS (/articles/{articleId})
+    // =========================================================================
+    match /articles/{articleId} {
+      allow get: if isAdmin() || (
+        isValidArticleSlug(articleId)
+        && resource != null
+        && existing().status == 'published'
+      );
+      allow list: if isAdmin() || existing().status == 'published';
+
+      allow create: if isAdmin()
+        && isValidArticleSlug(articleId)
+        && isValidArticle(incoming(), articleId)
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidArticleSlug(articleId)
+        && isValidArticle(incoming(), articleId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'summary', 'body', 'category', 'status',
+          'coverImageUrl', 'sourceName', 'sourceUrl',
+          'publishedAtMs', 'updatedAt'
+        ])
+        && incoming().slug == existing().slug
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidArticleSlug(articleId);
+    }
+
+    // =========================================================================
+    // ARTICLE VIEW COUNTERS & BERITA POPULER (/article_views/{articleId})
+    // =========================================================================
+    match /article_views/{articleId} {
+      allow get: if isAdmin() || isValidArticleSlug(articleId);
+      allow list: if isAdmin() || existing().views >= 0;
+
+      allow create: if isValidArticleSlug(articleId)
+        && isValidArticleViewStats(incoming(), articleId)
+        && incoming().views == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidArticleSlug(articleId)
+        && isValidArticleViewStats(incoming(), articleId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().views == existing().views + 1
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidArticleSlug(articleId);
+    }
+  }
+}

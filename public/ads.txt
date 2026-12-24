@@ -1,0 +1,4 @@
+# ads.txt - TerMuWo: Termul vs. Terwo
+# Tambahkan baris Publisher ID Google AdSense Anda di sini setelah disetujui, contoh:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# Catatan: Adsterra umumnya tidak mewajibkan ads.txt, namun file ini penting untuk Google AdSense.

@@ -1,0 +1,300 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII global leaderboard entry tracking a garden guardian's best score and cumulative record (reset v4 for clean launch).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique guest device/player identifier."
+        },
+        "guardName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "description": "Display name of the Penjaga Kebun."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest single-run score achieved by this player."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Cumulative score across recorded runs."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total number of completed runs."
+        },
+        "gamesWon": {
+          "type": "integer",
+          "description": "Total number of victories defeating Raja Termul."
+        },
+        "gamesLost": {
+          "type": "integer",
+          "description": "Total number of defeats against Raja Termul or frog waves."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "smartphone"],
+          "maxLength": 16,
+          "description": "Player device category recorded on run submission."
+        },
+        "bestWave": {
+          "type": "integer",
+          "description": "Highest wave reached (1-25)."
+        },
+        "lastScore": {
+          "type": "integer",
+          "description": "Score from the most recent run."
+        },
+        "lastWon": {
+          "type": "boolean",
+          "description": "Whether the most recent run was a victory."
+        },
+        "lastWave": {
+          "type": "integer",
+          "description": "Wave reached in the most recent run (1-25)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Explicit marker indicating non-PII public leaderboard visibility."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the leaderboard profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest run update."
+        }
+      },
+      "required": [
+        "uid",
+        "guardName",
+        "bestScore",
+        "totalScore",
+        "gamesPlayed",
+        "gamesWon",
+        "bestWave",
+        "lastScore",
+        "lastWon",
+        "lastWave",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Public non-PII runtime configuration controlled by the admin dashboard (branding, maintenance mode, forbidden names, ads, gameplay tuning, leaderboard reset epoch).",
+      "type": "object",
+      "properties": {
+        "configVersion": { "type": "integer" },
+        "updatedAt": { "type": "string" },
+        "leaderboardResetEpoch": { "type": "integer" },
+        "hiddenLeaderboardIds": { "type": "array" },
+        "forbiddenNames": { "type": "array" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceTitle": { "type": "string" },
+        "maintenanceMessage": { "type": "string" },
+        "allowLeaderboard": { "type": "boolean" },
+        "branding": { "type": "object" },
+        "ads": { "type": "object" },
+        "gameplay": { "type": "object" },
+        "tracking": { "type": "object" }
+      },
+      "required": [
+        "configVersion",
+        "updatedAt",
+        "leaderboardResetEpoch",
+        "maintenanceMode",
+        "allowLeaderboard"
+      ]
+    },
+    "AnalyticsSession": {
+      "title": "AnalyticsSession",
+      "description": "Anonymized non-PII visitor and gameplay session metrics (stage funnel, real play duration, device type, proxy region/timezone).",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 80,
+          "pattern": "^sess_[a-zA-Z0-9_\\-]{8,64}$",
+          "description": "Ephemeral anonymous browser visit session identifier."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Jakarta (WIB) calendar date key YYYY-MM-DD."
+        },
+        "startedAtMs": { "type": "integer" },
+        "lastSeenAtMs": { "type": "integer" },
+        "stage": {
+          "type": "string",
+          "enum": ["frontpage_only", "name_input", "playing", "completed"],
+          "maxLength": 24
+        },
+        "enteredName": { "type": "boolean" },
+        "startedGame": { "type": "boolean" },
+        "completedGame": { "type": "boolean" },
+        "gamesPlayedCount": { "type": "integer" },
+        "gamesWonCount": { "type": "integer" },
+        "gamesLostCount": { "type": "integer" },
+        "playDurationSec": { "type": "integer" },
+        "siteDurationSec": { "type": "integer" },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "smartphone"],
+          "maxLength": 16
+        },
+        "timezoneRegion": { "type": "string", "maxLength": 64 },
+        "regionCountry": { "type": "string", "maxLength": 8 },
+        "regionProvince": { "type": "string", "maxLength": 64 },
+        "regionCity": { "type": "string", "maxLength": 64 },
+        "geoSource": {
+          "type": "string",
+          "enum": ["proxy_header", "timezone_only"],
+          "maxLength": 24
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId",
+        "dateKey",
+        "startedAtMs",
+        "lastSeenAtMs",
+        "stage",
+        "enteredName",
+        "startedGame",
+        "completedGame",
+        "gamesPlayedCount",
+        "gamesWonCount",
+        "gamesLostCount",
+        "playDurationSec",
+        "siteDurationSec",
+        "deviceType",
+        "timezoneRegion",
+        "geoSource",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Owner-curated news, commentary, strategy guide, or patch update article displayed on the TerMuWo portal and shareable via /berita/<slug> (with WebP covers and legacy /?artikel=<slug> support).",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9][a-z0-9\\-]{0,78}[a-z0-9]$",
+          "description": "URL-safe document ID and share slug."
+        },
+        "title": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 280 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 12000 },
+        "category": {
+          "type": "string",
+          "enum": ["kabar", "strategi", "update", "opini"],
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"],
+          "maxLength": 16
+        },
+        "coverImageUrl": { "type": "string", "maxLength": 300 },
+        "sourceName": { "type": "string", "maxLength": 60 },
+        "sourceUrl": { "type": "string", "maxLength": 300 },
+        "publishedAtMs": { "type": "integer" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "summary",
+        "body",
+        "category",
+        "status",
+        "coverImageUrl",
+        "publishedAtMs",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ArticleViewStats": {
+      "title": "ArticleViewStats",
+      "description": "Public non-PII cumulative read counter per article slug used to display view counts and rank Berita Populer.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9][a-z0-9\\-]{0,78}[a-z0-9]$",
+          "description": "URL-safe article slug matching the document ID."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Cumulative public read count incremented strictly by 1 per view."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the counter document was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded read."
+        }
+      },
+      "required": ["slug", "views", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/leaderboard_v4/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Active fresh public non-PII global leaderboard starting from zero after total reset."
+    },
+    "/leaderboard_v2/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Legacy leaderboard retained strictly for admin physical deletion cleanup."
+    },
+    "/leaderboard_v3/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Legacy leaderboard retained strictly for admin physical deletion cleanup."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Synchronized public runtime configuration (document id: public_settings)."
+    },
+    "/analytics_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AnalyticsSession" },
+      "description": "Admin-readable anonymized visitor funnel, gameplay duration, device, and Indonesia region telemetry."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Publicly readable published articles and admin-only draft/publish CMS records."
+    },
+    "/article_views/{articleId}": {
+      "schema": { "$ref": "#/entities/ArticleViewStats" },
+      "description": "Public non-PII article read counters powering view badges and Berita Populer rankings."
+    }
+  }
+}
